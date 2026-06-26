@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VKS Mobiles | Premium Mobile Accessories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --bg-soft:#111111;
+    --card:#161412;
+    --card-border:#2a2520;
+    --gold:#c9a227;
+    --gold-bright:#e8c659;
+    --bronze:#8c6a2f;
+    --text:#ede9e3;
+    --text-dim:#9a948a;
+    --serif:'Cinzel', serif;
+    --sans:'Inter', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--gold);color:#0a0a0a;}
+  a{text-decoration:none;color:inherit;}
+
+  /* ---------- noise/texture overlay ---------- */
+  .grain{
+    position:fixed;inset:0;pointer-events:none;z-index:999;
+    opacity:0.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode:overlay;
+  }
+
+  /* ---------- nav ---------- */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:200;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 5vw;
+    background:linear-gradient(to bottom, rgba(10,10,10,0.9), transparent);
+    backdrop-filter:blur(6px);
+  }
+  .logo{
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:clamp(18px,2vw,24px);
+    letter-spacing:2px;
+    color:var(--gold-bright);
+  }
+  .logo span{color:var(--text);font-weight:400;}
+  .nav-links{display:flex;gap:36px;font-size:14px;letter-spacing:1px;text-transform:uppercase;}
+  .nav-links a{position:relative;color:var(--text-dim);transition:color .3s;}
+  .nav-links a:hover{color:var(--gold-bright);}
+  .nav-links a::after{
+    content:'';position:absolute;bottom:-6px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s;
+  }
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{
+    border:1px solid var(--gold);
+    color:var(--gold-bright);
+    padding:8px 20px;
+    font-size:13px;
+    letter-spacing:1px;
+    border-radius:2px;
+    transition:all .3s;
+  }
+  .nav-cta:hover{background:var(--gold);color:#0a0a0a;}
+  @media(max-width:768px){
+    .nav-links{display:none;}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  #hero-canvas{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+  }
+  .hero-content{
+    position:relative;
+    z-index:10;
+    text-align:center;
+    pointer-events:none;
+  }
+  .hero-eyebrow{
+    font-size:13px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:18px;
+    opacity:0;
+  }
+  .hero-title{
+    font-family:var(--serif);
+    font-weight:900;
+    font-size:clamp(42px,9vw,108px);
+    line-height:1.02;
+    letter-spacing:1px;
+    background:linear-gradient(180deg,#fff 0%,var(--gold-bright) 55%,var(--bronze) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    opacity:0;
+  }
+  .hero-sub{
+    margin-top:20px;
+    font-size:clamp(14px,1.4vw,18px);
+    color:var(--text-dim);
+    letter-spacing:0.5px;
+    font-weight:300;
+    opacity:0;
+  }
+  .hero-scroll{
+    position:absolute;
+    bottom:40px;left:50%;
+    transform:translateX(-50%);
+    font-size:11px;
+    letter-spacing:3px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    opacity:0;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  .scroll-line{width:1px;height:36px;background:linear-gradient(to bottom,var(--gold),transparent);
+    animation:scrollPulse 2s ease-in-out infinite;}
+  @keyframes scrollPulse{0%,100%{opacity:.3;}50%{opacity:1;}}
+
+  .hero-glow{
+    position:absolute;
+    top:50%;left:50%;
+    width:60vw;height:60vw;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(201,162,39,0.12) 0%, transparent 70%);
+    pointer-events:none;
+    z-index:5;
+  }
+
+  /* ---------- section base ---------- */
+  section{
+    position:relative;
+    padding:120px 6vw;
+  }
+  .section-head{
+    text-align:center;
+    margin-bottom:70px;
+  }
+  .section-eyebrow{
+    font-size:12px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:14px;
+  }
+  .section-title{
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:clamp(30px,4.5vw,52px);
+    color:var(--text);
+  }
+  .section-title em{
+    font-style:normal;
+    color:var(--gold-bright);
+  }
+  .divider{
+    width:60px;height:1px;
+    background:var(--gold);
+    margin:24px auto 0;
+  }
+
+  /* ---------- products grid ---------- */
+  .products{
+    background:var(--bg-soft);
+    border-top:1px solid var(--card-border);
+    border-bottom:1px solid var(--card-border);
+  }
+  .filter-bar{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-bottom:56px;
+    flex-wrap:wrap;
+  }
+  .filter-btn{
+    padding:9px 22px;
+    border:1px solid var(--card-border);
+    background:transparent;
+    color:var(--text-dim);
+    font-family:var(--sans);
+    font-size:13px;
+    letter-spacing:0.5px;
+    border-radius:30px;
+    cursor:pointer;
+    transition:all .3s;
+  }
+  .filter-btn:hover{border-color:var(--gold);color:var(--gold-bright);}
+  .filter-btn.active{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:#0a0a0a;
+    font-weight:600;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:28px;
+    max-width:1400px;
+    margin:0 auto;
+  }
+  .card{
+    background:linear-gradient(160deg, var(--card) 0%, #0d0c0a 100%);
+    border:1px solid var(--card-border);
+    border-radius:6px;
+    padding:30px 26px;
+    position:relative;
+    overflow:hidden;
+    transition:transform .15s ease-out, border-color .4s;
+    transform-style:preserve-3d;
+    cursor:default;
+  }
+  .card::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity:0;
+    transition:opacity .4s;
+  }
+  .card:hover{border-color:var(--bronze);}
+  .card:hover::before{opacity:1;}
+  .card-tag{
+    position:absolute;
+    top:18px;right:18px;
+    font-size:10px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--gold);
+    border:1px solid var(--bronze);
+    padding:4px 10px;
+    border-radius:20px;
+  }
+  .card-icon-wrap{
+    width:100%;
+    height:140px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:22px;
+  }
+  .card-icon-wrap canvas{
+    width:140px;height:140px;
+    transition:transform .4s ease;
+  }
+  .card:hover .card-icon-wrap canvas{
+    transform:scale(1.08);
+  }
+  .card-name{
+    font-family:var(--serif);
+    font-size:19px;
+    font-weight:600;
+    color:var(--text);
+    margin-bottom:6px;
+  }
+  .card-desc{
+    font-size:13px;
+    color:var(--text-dim);
+    line-height:1.5;
+    margin-bottom:20px;
+    min-height:38px;
+  }
+  .card-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-top:1px solid var(--card-border);
+    padding-top:18px;
+  }
+  .price{
+    font-family:var(--serif);
+    font-size:22px;
+    font-weight:700;
+    color:var(--gold-bright);
+  }
+  .price span{
+    font-size:12px;
+    color:var(--text-dim);
+    font-family:var(--sans);
+    text-decoration:line-through;
+    margin-left:6px;
+  }
+  .buy-btn{
+    background:transparent;
+    border:1px solid var(--gold);
+    color:var(--gold-bright);
+    width:38px;height:38px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:all .3s;
+  }
+  .buy-btn:hover{background:var(--gold);color:#0a0a0a;transform:rotate(90deg);}
+  .buy-btn svg{width:16px;height:16px;}
+
+  /* ---------- about/trust strip ---------- */
+  .trust{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:40px;
+    max-width:1100px;
+    margin:0 auto;
+    text-align:center;
+  }
+  .trust-item .num{
+    font-family:var(--serif);
+    font-size:clamp(28px,4vw,42px);
+    color:var(--gold-bright);
+    font-weight:700;
+  }
+  .trust-item .label{
+    font-size:12px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-top:8px;
+  }
+  @media(max-width:768px){
+    .trust{grid-template-columns:repeat(2,1fr);gap:36px;}
+  }
+
+  /* ---------- contact ---------- */
+  .contact{
+    text-align:center;
+    background:var(--bg-soft);
+  }
+  .contact-options{
+    display:flex;
+    justify-content:center;
+    gap:24px;
+    flex-wrap:wrap;
+    margin-top:50px;
+  }
+  .contact-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:8px;
+    padding:36px 32px;
+    width:260px;
+    transition:all .3s;
+  }
+  .contact-card:hover{
+    border-color:var(--gold);
+    transform:translateY(-6px);
+  }
+  .contact-card svg{
+    width:34px;height:34px;
+    stroke:var(--gold-bright);
+    margin-bottom:18px;
+  }
+  .contact-card h3{
+    font-family:var(--serif);
+    font-size:18px;
+    margin-bottom:8px;
+    color:var(--text);
+  }
+  .contact-card p{
+    font-size:13px;
+    color:var(--text-dim);
+    margin-bottom:20px;
+    line-height:1.5;
+  }
+  .contact-btn{
+    display:inline-block;
+    padding:10px 26px;
+    border:1px solid var(--gold);
+    color:var(--gold-bright);
+    font-size:13px;
+    letter-spacing:1px;
+    border-radius:30px;
+    transition:all .3s;
+  }
+  .contact-btn:hover{background:var(--gold);color:#0a0a0a;}
+
+  /* simple form */
+  .form-card{
+    max-width:480px;
+    margin:50px auto 0;
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:8px;
+    padding:36px;
+    text-align:left;
+  }
+  .form-card input, .form-card textarea{
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--card-border);
+    color:var(--text);
+    padding:12px 14px;
+    margin-bottom:16px;
+    font-family:var(--sans);
+    font-size:14px;
+    border-radius:4px;
+    transition:border-color .3s;
+  }
+  .form-card input:focus, .form-card textarea:focus{
+    outline:none;
+    border-color:var(--gold);
+  }
+  .form-card label{
+    font-size:12px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    display:block;
+    margin-bottom:6px;
+  }
+  .form-submit{
+    width:100%;
+    background:var(--gold);
+    color:#0a0a0a;
+    border:none;
+    padding:14px;
+    font-family:var(--sans);
+    font-weight:600;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    font-size:13px;
+    border-radius:4px;
+    cursor:pointer;
+    transition:background .3s;
+  }
+  .form-submit:hover{background:var(--gold-bright);}
+
+  /* ---------- footer ---------- */
+  footer{
+    text-align:center;
+    padding:50px 6vw 30px;
+    border-top:1px solid var(--card-border);
+    color:var(--text-dim);
+    font-size:13px;
+  }
+  footer .f-logo{
+    font-family:var(--serif);
+    color:var(--gold-bright);
+    font-size:20px;
+    letter-spacing:2px;
+    margin-bottom:10px;
+  }
+  footer .f-addr{margin-top:6px;}
+
+  /* fade-in reveal class */
+  .reveal{
+    opacity:0;
+    transform:translateY(30px);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<nav>
+  <div class="logo">VKS <span>MOBILES</span></div>
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#products">Products</a>
+    <a href="#about">Why Us</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a href="#contact" class="nav-cta">Get In Touch</a>
+</nav>
+
+<section class="hero" id="home">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Thirupathur's Trusted Mobile Store</div>
+    <h1 class="hero-title">VKS MOBILES</h1>
+    <p class="hero-sub">Premium Accessories. Honest Prices. Genuine Quality.</p>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<section class="products" id="products">
+  <div class="section-head">
+    <div class="section-eyebrow">Our Collection</div>
+    <h2 class="section-title">Top <em>10</em> Accessories</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="case">Cases</button>
+    <button class="filter-btn" data-filter="charger">Chargers</button>
+    <button class="filter-btn" data-filter="audio">Audio</button>
+    <button class="filter-btn" data-filter="storage">Storage</button>
+  </div>
+
+  <div class="grid" id="product-grid"></div>
+</section>
+
+<section id="about">
+  <div class="trust">
+    <div class="trust-item">
+      <div class="num">5000+</div>
+      <div class="label">Happy Customers</div>
+    </div>
+    <div class="trust-item">
+      <div class="num">100%</div>
+      <div class="label">Genuine Products</div>
+    </div>
+    <div class="trust-item">
+      <div class="num">5 Yrs</div>
+      <div class="label">In Business</div>
+    </div>
+    <div class="trust-item">
+      <div class="num">24/7</div>
+      <div class="label">Support</div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="section-head">
+    <div class="section-eyebrow">Get Your Accessory Today</div>
+    <h2 class="section-title">Order <em>Direct</em></h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="contact-options">
+    <div class="contact-card">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12c-2.4 4-5.5 6-9 6s-6.6-2-9-6c2.4-4 5.5-6 9-6s6.6 2 9 6Z"/></svg>
+      <h3>WhatsApp Order</h3>
+      <p>Quick chat, instant price confirm, home delivery available.</p>
+      <a href="https://wa.me/919345823403?text=Hi%20VKS%20Mobiles%2C%20I%20want%20to%20order%20an%20accessory" class="contact-btn" target="_blank">Chat Now</a>
+    </div>
+    <div class="contact-card">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h1.5a2.25 2.25 0 0 0 2.25-2.25v-1.5a2.25 2.25 0 0 0-2.25-2.25h-1.372c-.516 0-.966.351-1.091.852l-.214.857a1.125 1.125 0 0 1-1.173.872 9 9 0 0 1-6.969-6.969 1.125 1.125 0 0 1 .872-1.173l.857-.214A1.125 1.125 0 0 0 9.75 8.122V6.75A2.25 2.25 0 0 0 7.5 4.5h-1.5A2.25 2.25 0 0 0 3.75 6.75Z"/></svg>
+      <h3>Call Us</h3>
+      <p>Speak directly with our team for bulk or custom orders.</p>
+      <a href="tel:+height="150" width="auto" class="contact-btn">Call Now</a>
+    </div>
+    <div class="contact-card">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/></svg>
+      <h3>Send Enquiry</h3>
+      <p>Fill the form below, we'll get back within the hour.</p>
+      <a href="#enquiry-form" class="contact-btn">Enquire</a>
+    </div>
+  </div>
+
+  <form class="form-card" id="enquiry-form" onsubmit="return handleFormSubmit(event)">
+    <label>Your Name</label>
+    <input type="text" required placeholder="Enter your name">
+    <label>Phone Number</label>
+    <input type="tel" required placeholder="10 Digits Number">
+    <label>What do you need?</label>
+    <textarea rows="3" placeholder="e.g. iPhone 13 back cover, type-c charger..."></textarea>
+    <button type="submit" class="form-submit">Send Enquiry</button>
+  </form>
+</section>
+
+<footer>
+  <div class="f-logo">VKS MOBILES</div>
+  <div>Premium Mobile Accessories &amp; Spares</div>
+  <div class="f-addr">Ambur, Tamil Nadu &nbsp;|&nbsp; Open Daily 9AM – 9PM</div>
+  <div style="margin-top:18px;color:#5a5650;">&copy; 2026 VKS Mobiles. All rights reserved.</div>
+</footer>
+
+<script>
+/* ===================== PRODUCT DATA ===================== */
+const products = [
+  { name:"Premium Silicone Case", desc:"Shockproof, matte-finish, all-model fit.", price:199, mrp:299, tag:"Best Seller", cat:"case" },
+  { name:"Clear Transparent Case", desc:"Crystal clear, anti-yellowing, slim profile.", price:149, mrp:249, tag:"New", cat:"case" },
+  { name:"20W Fast Charger", desc:"Type-C PD adapter, quick charge in minutes.", price:399, mrp:599, tag:"Popular", cat:"charger" },
+  { name:"Type-C Cable 1.5m", desc:"Braided nylon, durable, fast data + charge.", price:129, mrp:199, tag:null, cat:"charger" },
+  { name:"Wireless Earbuds", desc:"Bluetooth 5.0, noise isolation, 20hr battery.", price:799, mrp:1299, tag:"Trending", cat:"audio" },
+  { name:"Wired Earphones", desc:"In-ear, HD mic, tangle-free cable.", price:99, mrp:179, tag:null, cat:"audio" },
+  { name:"Bluetooth Neckband", desc:"Magnetic buds, 30hr playback, fast pair.", price:599, mrp:899, tag:null, cat:"audio" },
+  { name:"32GB Pendrive", desc:"USB 3.0, high-speed transfer, metal body.", price:249, mrp:349, tag:null, cat:"storage" },
+  { name:"64GB Pendrive", desc:"OTG compatible, ideal for phone + laptop.", price:399, mrp:549, tag:"Best Seller", cat:"storage" },
+  { name:"Memory Card 32GB", desc:"Class 10, high speed, for camera + phone.", price:299, mrp:449, tag:null, cat:"storage" }
+];
+
+/* ===================== 3D PRODUCT CARD MODELS (defined early so renderProducts can use them) ===================== */
+const productScenes = [];
+
+const grid = document.getElementById('product-grid');
+function renderProducts(filter='all'){
+  grid.innerHTML = '';
+  products.filter(p => filter==='all' || p.cat===filter).forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'card reveal';
+    card.innerHTML = `
+      ${p.tag ? `<div class="card-tag">${p.tag}</div>` : ''}
+      <div class="card-icon-wrap">
+        <canvas class="product-canvas" data-cat="${p.cat}" data-name="${p.name}" data-index="${i}" width="160" height="160"></canvas>
+      </div>
+      <div class="card-name">${p.name}</div>
+      <div class="card-desc">${p.desc}</div>
+      <div class="card-footer">
+        <div class="price">&#8377;${p.price}<span>&#8377;${p.mrp}</span></div>
+        <a href="https://wa.me/919345823403?text=Hi%20VKS%20Mobiles%2C%20I%20want%20to%20order%3A%20${encodeURIComponent(p.name)}" target="_blank" class="buy-btn" aria-label="Order ${p.name}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.76c0 1.6.39 3.13 1.14 4.5L2.25 21.75l4.66-1.12a9.72 9.72 0 0 0 4.59 1.17h.01c5.38 0 9.74-4.36 9.74-9.74 0-2.6-1.02-5.05-2.85-6.89A9.69 9.69 0 0 0 11.51 2.5c-5.38 0-9.74 4.37-9.74 9.74 0 .17 0 .34.01.51Z"/></svg>
+        </a>
+      </div>
+    `;
+    grid.appendChild(card);
+    gsap.fromTo(card, {opacity:0, y:30}, {
+      opacity:1, y:0, duration:0.6, delay:i*0.05,
+      ease:'power2.out',
+      scrollTrigger:{trigger:card, start:'top 90%'}
+    });
+  });
+  initProductCanvases();
+}
+renderProducts();
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProducts(btn.dataset.filter);
+  });
+});
+
+function handleFormSubmit(e){
+  e.preventDefault();
+  const inputs = e.target.querySelectorAll('input, textarea');
+  const name = inputs[0].value;
+  const phone = inputs[1].value;
+  const need = inputs[2].value;
+  const msg = `Hi VKS Mobiles, I'm ${name} (${phone}). I need: ${need}`;
+  window.open(`https://wa.me/910000000000?text=${encodeURIComponent(msg)}`, '_blank');
+  return false;
+}
+
+/* ===================== 3D PRODUCT CARD MODELS ===================== */
+
+function buildProductModel(cat, name){
+  const group = new THREE.Group();
+  const goldMat = new THREE.MeshStandardMaterial({color:0xc9a227, metalness:0.9, roughness:0.2});
+  const darkMat = new THREE.MeshStandardMaterial({color:0x1c1812, metalness:0.6, roughness:0.4});
+  const silverMat = new THREE.MeshStandardMaterial({color:0x8a8680, metalness:0.7, roughness:0.3});
+  const cableMat = new THREE.MeshStandardMaterial({color:0x2a2620, metalness:0.2, roughness:0.6});
+
+  if(cat === 'case'){
+    // phone case shell
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.55, -1.1);
+    shape.lineTo(-0.55, 1.0);
+    shape.quadraticCurveTo(-0.55, 1.1, -0.45, 1.1);
+    shape.lineTo(0.45, 1.1);
+    shape.quadraticCurveTo(0.55, 1.1, 0.55, 1.0);
+    shape.lineTo(0.55, -1.1);
+    shape.quadraticCurveTo(0.55, -1.2, 0.45, -1.2);
+    shape.lineTo(-0.45, -1.2);
+    shape.quadraticCurveTo(-0.55, -1.2, -0.55, -1.1);
+    const extrude = new THREE.ExtrudeGeometry(shape, {depth:0.18, bevelEnabled:true, bevelThickness:0.02, bevelSize:0.02, bevelSegments:3});
+    const body = new THREE.Mesh(extrude, darkMat);
+    group.add(body);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.02, 12, 24), goldMat);
+    ring.position.set(-0.28, 0.75, 0.2);
+    group.add(ring);
+  }
+
+  else if(cat === 'charger' && name.includes('Cable')){
+    // Type-C / USB cable — curved arc shape (matches Xiaomi-style reference)
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.7, 0.75, 0),
+      new THREE.Vector3(-0.7, 0.1, 0),
+      new THREE.Vector3(-0.45, -0.55, 0),
+      new THREE.Vector3(0, -0.75, 0),
+      new THREE.Vector3(0.45, -0.55, 0),
+      new THREE.Vector3(0.7, 0.1, 0),
+      new THREE.Vector3(0.7, 0.75, 0)
+    ]);
+    const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.07, 12, false);
+    const tube = new THREE.Mesh(tubeGeo, cableMat);
+    group.add(tube);
+    // USB-A connector (left, wider)
+    const usbA = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.14), silverMat);
+    usbA.position.set(-0.7, 0.95, 0);
+    group.add(usbA);
+    const usbAGold = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.16), goldMat);
+    usbAGold.position.set(-0.7, 0.95, 0);
+    group.add(usbAGold);
+    // Type-C connector (right, smaller)
+    const typeC = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.1), silverMat);
+    typeC.position.set(0.7, 0.92, 0);
+    group.add(typeC);
+  }
+
+  else if(cat === 'charger'){
+    // adapter block (for non-cable chargers)
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.65, 0.45), darkMat);
+    group.add(body);
+    const accent = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.08, 0.47), goldMat);
+    accent.position.y = 0.15;
+    group.add(accent);
+    for(let i=-1;i<=1;i+=2){
+      const prong = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.04), goldMat);
+      prong.position.set(i*0.18, -0.5, 0.1);
+      group.add(prong);
+    }
+  }
+
+  else if(cat === 'audio' && name.includes('Wired Earphones')){
+    // On-ear headband headphones (matches Zebronics-style reference)
+    const bandCurve = new THREE.EllipseCurve(0, 0, 0.62, 0.78, Math.PI*0.08, Math.PI*0.92, true, 0);
+    const bandPts = bandCurve.getPoints(40).map(p => new THREE.Vector3(p.x, p.y, 0));
+    const bandTubeGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bandPts), 40, 0.045, 8, false);
+    const band = new THREE.Mesh(bandTubeGeo, darkMat);
+    group.add(band);
+    // gold accent stripe on headband
+    const stripeGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bandPts), 40, 0.015, 6, false);
+    const stripe = new THREE.Mesh(stripeGeo, goldMat);
+    stripe.position.z = 0.04;
+    group.add(stripe);
+    // ear cups
+    for(let i=-1;i<=1;i+=2){
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.16, 24), darkMat);
+      cup.rotation.z = Math.PI/2;
+      cup.position.set(i*0.62, -0.05, 0);
+      group.add(cup);
+      const cushion = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 8, 20), silverMat);
+      cushion.rotation.y = Math.PI/2;
+      cushion.position.set(i*0.62 + i*0.08, -0.05, 0);
+      group.add(cushion);
+    }
+  }
+
+  else if(cat === 'audio' && name.includes('Neckband')){
+    // Bluetooth neckband with hanging earbuds (matches reference 3)
+    const neckCurve = new THREE.EllipseCurve(0, 0.15, 0.7, 0.55, Math.PI*1.08, Math.PI*1.92, false, 0);
+    const neckPts = neckCurve.getPoints(40).map(p => new THREE.Vector3(p.x, p.y, 0));
+    const neckTubeGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(neckPts), 40, 0.06, 10, false);
+    const neckband = new THREE.Mesh(neckTubeGeo, darkMat);
+    group.add(neckband);
+    // control pod on one side
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.3, 12), goldMat);
+    pod.position.set(-0.66, -0.35, 0);
+    pod.rotation.z = 0.5;
+    group.add(pod);
+    // hanging cables to earbuds
+    for(let i=-1;i<=1;i+=2){
+      const cableCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(i*0.55, -0.1, 0),
+        new THREE.Vector3(i*0.4, -0.55, 0),
+        new THREE.Vector3(i*0.25, -0.9, 0)
+      ]);
+      const cableGeo = new THREE.TubeGeometry(cableCurve, 20, 0.025, 6, false);
+      group.add(new THREE.Mesh(cableGeo, cableMat));
+      const bud = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.22, 12), darkMat);
+      bud.position.set(i*0.25, -1.0, 0);
+      bud.rotation.x = 0.3;
+      group.add(bud);
+    }
+  }
+
+  else if(cat === 'audio'){
+    // default earbuds pair (true wireless)
+    for(let i=-1;i<=1;i+=2){
+      const budGroup = new THREE.Group();
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.32, 16), darkMat);
+      budGroup.add(cyl);
+      const topCap = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16, 0, Math.PI*2, 0, Math.PI/2), darkMat);
+      topCap.position.y = 0.16;
+      budGroup.add(topCap);
+      budGroup.position.set(i*0.4, 0, 0);
+      budGroup.rotation.z = i * 0.3;
+      group.add(budGroup);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), goldMat);
+      tip.position.set(i*0.4 - i*0.05, -0.3, 0);
+      group.add(tip);
+    }
+  }
+
+  else if(cat === 'storage'){
+    // USB drive
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.18), darkMat);
+    group.add(body);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.35, 0.2), goldMat);
+    cap.position.y = 0.7;
+    group.add(cap);
+    const hole = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 8, 16), darkMat);
+    hole.position.y = 0.85;
+    group.add(hole);
+  }
+
+  return group;
+}
+
+function initProductCanvases(){
+  // dispose old scenes
+  productScenes.forEach(s => s.renderer.dispose());
+  productScenes.length = 0;
+
+  document.querySelectorAll('.product-canvas').forEach(canvas => {
+    try{
+      const cat = canvas.dataset.cat;
+      const name = canvas.dataset.name || '';
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 10);
+      camera.position.set(0, 0, 3.2);
+
+      const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(160, 160, false);
+
+      const ambient = new THREE.AmbientLight(0x6a5a30, 0.7);
+      scene.add(ambient);
+      const key = new THREE.DirectionalLight(0xe8c659, 1.3);
+      key.position.set(2, 3, 4);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0xc9a227, 0.6);
+      rim.position.set(-3, -1, -2);
+      scene.add(rim);
+
+      const model = buildProductModel(cat, name);
+      scene.add(model);
+
+      productScenes.push({renderer, scene, camera, model});
+    }catch(err){
+      console.error('Product canvas init failed for', canvas.dataset.cat, err);
+    }
+  });
+}
+
+function animateProductScenes(){
+  productScenes.forEach(s => {
+    s.model.rotation.y += 0.012;
+    s.model.rotation.x = Math.sin(Date.now()*0.0005) * 0.1;
+    s.renderer.render(s.scene, s.camera);
+  });
+  requestAnimationFrame(animateProductScenes);
+}
+animateProductScenes();
+
+
+gsap.registerPlugin(ScrollTrigger);
+
+gsap.timeline()
+  .to('.hero-eyebrow', {opacity:1, y:0, duration:0.8, ease:'power2.out'}, 0.3)
+  .to('.hero-title', {opacity:1, duration:1.2, ease:'power2.out'}, 0.5)
+  .to('.hero-sub', {opacity:1, duration:0.8, ease:'power2.out'}, 1.0)
+  .to('.hero-scroll', {opacity:1, duration:0.8}, 1.4);
+
+gsap.fromTo('.trust-item', {opacity:0, y:20}, {
+  opacity:1, y:0, duration:0.7, stagger:0.15, ease:'power2.out',
+  scrollTrigger:{trigger:'.trust', start:'top 85%'}
+});
+
+gsap.fromTo('.contact-card', {opacity:0, y:30}, {
+  opacity:1, y:0, duration:0.7, stagger:0.15, ease:'power2.out',
+  scrollTrigger:{trigger:'.contact-options', start:'top 85%'}
+});
+
+gsap.fromTo('.form-card', {opacity:0, y:30}, {
+  opacity:1, y:0, duration:0.8, ease:'power2.out',
+  scrollTrigger:{trigger:'.form-card', start:'top 90%'}
+});
+
+gsap.utils.toArray('.section-head').forEach(head => {
+  gsap.fromTo(head, {opacity:0, y:20}, {
+    opacity:1, y:0, duration:0.8, ease:'power2.out',
+    scrollTrigger:{trigger:head, start:'top 85%'}
+  });
+});
+
+/* ===================== THREE.JS 3D ROTATING PHONE ===================== */
+let scene, camera, renderer, phoneGroup;
+const canvas = document.getElementById('hero-canvas');
+
+function createScreenTexture(){
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 1024;
+  const ctx = cv.getContext('2d');
+
+  // background gradient — deep black to warm charcoal
+  const bg = ctx.createLinearGradient(0,0,0,cv.height);
+  bg.addColorStop(0,'#15120c');
+  bg.addColorStop(0.5,'#0a0908');
+  bg.addColorStop(1,'#0d0b08');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,cv.width,cv.height);
+
+  // ambient gold glow top
+  const glow = ctx.createRadialGradient(cv.width/2, 180, 10, cv.width/2, 180, 400);
+  glow.addColorStop(0,'rgba(201,162,39,0.35)');
+  glow.addColorStop(1,'rgba(201,162,39,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0,0,cv.width,cv.height);
+
+  // status bar
+  ctx.fillStyle = '#e8c659';
+  ctx.font = '500 22px Arial';
+  ctx.fillText('9:41', 36, 56);
+  ctx.textAlign = 'right';
+  ctx.fillText('100%', cv.width-36, 56);
+  ctx.textAlign = 'left';
+
+  // time
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f4efe4';
+  ctx.font = '300 92px Georgia';
+  ctx.fillText('9:41', cv.width/2, 280);
+  ctx.font = '400 26px Arial';
+  ctx.fillStyle = '#9a948a';
+  ctx.fillText('Friday, 26 June', cv.width/2, 320);
+
+  // brand logo mark — circular badge
+  ctx.beginPath();
+  ctx.arc(cv.width/2, 460, 70, 0, Math.PI*2);
+  ctx.strokeStyle = '#c9a227';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.font = '700 34px Georgia';
+  ctx.fillStyle = '#e8c659';
+  ctx.fillText('VKS', cv.width/2, 472);
+
+  ctx.font = '400 20px Arial';
+  ctx.fillStyle = '#9a948a';
+  ctx.letterSpacing = '4px';
+  ctx.fillText('M O B I L E S', cv.width/2, 560);
+  ctx.letterSpacing = '0px';
+
+  // divider
+  ctx.strokeStyle = 'rgba(201,162,39,0.4)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cv.width/2 - 60, 610);
+  ctx.lineTo(cv.width/2 + 60, 610);
+  ctx.stroke();
+
+  // app icon row (decorative)
+  const iconY = 700;
+  const iconSpacing = 110;
+  const startX = cv.width/2 - iconSpacing*1.5;
+  for(let i=0;i<4;i++){
+    const x = startX + i*iconSpacing;
+    const grad = ctx.createLinearGradient(x-32,iconY-32,x+32,iconY+32);
+    grad.addColorStop(0,'#2a2520');
+    grad.addColorStop(1,'#161412');
+    ctx.fillStyle = grad;
+    roundRect(ctx, x-32, iconY-32, 64, 64, 16);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(201,162,39,0.5)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, x-32, iconY-32, 64, 64, 16);
+    ctx.stroke();
+  }
+
+  // bottom nav dock
+  const dockGrad = ctx.createLinearGradient(0,cv.height-160,0,cv.height-40);
+  dockGrad.addColorStop(0,'rgba(22,20,18,0.6)');
+  dockGrad.addColorStop(1,'rgba(22,20,18,0.95)');
+  ctx.fillStyle = dockGrad;
+  roundRect(ctx, 40, cv.height-150, cv.width-80, 90, 28);
+  ctx.fill();
+
+  ctx.textAlign = 'left';
+  const texture = new THREE.CanvasTexture(cv);
+  texture.encoding = THREE.sRGBEncoding;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function initThree(){
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 8);
+
+  renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  // Lighting
+  const ambient = new THREE.AmbientLight(0x6a5a30, 0.6);
+  scene.add(ambient);
+  const keyLight = new THREE.DirectionalLight(0xe8c659, 1.4);
+  keyLight.position.set(3, 4, 5);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0xc9a227, 0.8);
+  rimLight.position.set(-4, -2, -3);
+  scene.add(rimLight);
+  const fillLight = new THREE.PointLight(0xffffff, 0.5);
+  fillLight.position.set(0, 0, 6);
+  scene.add(fillLight);
+
+  // Phone group
+  phoneGroup = new THREE.Group();
+
+  // Phone body
+  const bodyGeo = new THREE.BoxGeometry(2.1, 4.3, 0.22);
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color:0x1a1812, metalness:0.85, roughness:0.25
+  });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  phoneGroup.add(body);
+
+  // Screen — branded UI texture generated on canvas (no external image needed)
+  const screenTexture = createScreenTexture();
+  const screenGeo = new THREE.BoxGeometry(1.85, 4.0, 0.05);
+  const screenMat = new THREE.MeshStandardMaterial({
+    map:screenTexture, metalness:0.2, roughness:0.15,
+    emissive:0x1a1505, emissiveIntensity:0.25, emissiveMap:screenTexture
+  });
+  const screen = new THREE.Mesh(screenGeo, screenMat);
+  screen.position.z = 0.13;
+  phoneGroup.add(screen);
+
+  // Gold frame edge accent (4 thin bars)
+  const edgeMat = new THREE.MeshStandardMaterial({color:0xc9a227, metalness:1, roughness:0.15});
+  const edgeGeoV = new THREE.BoxGeometry(0.06, 4.3, 0.24);
+  const edgeL = new THREE.Mesh(edgeGeoV, edgeMat);
+  edgeL.position.x = -1.05;
+  phoneGroup.add(edgeL);
+  const edgeR = new THREE.Mesh(edgeGeoV, edgeMat);
+  edgeR.position.x = 1.05;
+  phoneGroup.add(edgeR);
+
+  // Camera module
+  const camGeo = new THREE.CircleGeometry(0.18, 32);
+  const camMat = new THREE.MeshStandardMaterial({color:0x0a0a0a, metalness:0.9, roughness:0.1});
+  const camLens = new THREE.Mesh(camGeo, camMat);
+  camLens.position.set(-0.65, 1.7, 0.16);
+  phoneGroup.add(camLens);
+  const camRing = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.21, 32), edgeMat);
+  camRing.position.set(-0.65, 1.7, 0.16);
+  phoneGroup.add(camRing);
+
+  phoneGroup.rotation.x = 0.15;
+  scene.add(phoneGroup);
+
+  // Floating particles (premium dust effect)
+  const particleCount = 80;
+  const particleGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(particleCount * 3);
+  for(let i=0; i<particleCount; i++){
+    positions[i*3] = (Math.random()-0.5) * 14;
+    positions[i*3+1] = (Math.random()-0.5) * 10;
+    positions[i*3+2] = (Math.random()-0.5) * 8 - 2;
+  }
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const particleMat = new THREE.PointsMaterial({
+    color:0xc9a227, size:0.025, transparent:true, opacity:0.5
+  });
+  const particles = new THREE.Points(particleGeo, particleMat);
+  scene.add(particles);
+
+  window._particles = particles;
+  window._phoneGroup = phoneGroup;
+
+  animate();
+}
+
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', (e) => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+let clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  if(phoneGroup){
+    phoneGroup.rotation.y = t * 0.45 + mouseX * 0.3;
+    phoneGroup.rotation.x = 0.15 + Math.sin(t*0.6)*0.05 + mouseY * 0.15;
+    phoneGroup.position.y = Math.sin(t*0.8) * 0.15;
+  }
+  if(window._particles){
+    window._particles.rotation.y = t * 0.02;
+  }
+
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  if(!camera || !renderer) return;
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+if(window.WebGLRenderingContext){
+  try{
+    initThree();
+  }catch(err){
+    console.error('Hero 3D init failed:', err);
+    document.getElementById('hero-canvas').style.display = 'none';
+  }
+} else {
+  document.getElementById('hero-canvas').style.display = 'none';
+}
+</script>
+</body>
+</html>
